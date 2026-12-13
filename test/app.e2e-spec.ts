@@ -14,6 +14,7 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalFilters(new HttpExceptionFilter());
     await app.init();
   });
 
@@ -22,6 +23,21 @@ describe('AppController (e2e)', () => {
       .get('/')
       .expect(200)
       .expect('Hello World!');
+  });
+
+  it('should return a formatted 404 response', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/test-error')
+      .expect(404);
+
+    expect(response.body).toMatchObject({
+      success: false,
+      statusCode: 404,
+      message: 'Cannot GET /test-error',
+      path: '/test-error',
+    });
+
+    expect(response.body.timestamp).toBeDefined();
   });
 
   afterEach(async () => {
